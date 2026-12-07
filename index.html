@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gophers</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --accent: #00add8;
+      --border: #e5e7eb;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #334155;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      padding: 2rem 1rem 1rem;
+      text-align: center;
+    }
+    h1 { margin: 0 0 .25rem; color: var(--accent); }
+    #count { color: var(--muted); margin: 0 0 1rem; }
+    #search {
+      width: 100%;
+      max-width: 400px;
+      padding: .6rem .9rem;
+      font-size: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--text);
+    }
+    main {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1.25rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, .12);
+    }
+    .card a { display: block; }
+    .card img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: contain;
+      background: #fff;
+      padding: .75rem;
+    }
+    .card .body {
+      padding: .75rem 1rem 1rem;
+      border-top: 1px solid var(--border);
+    }
+    .card h2 { font-size: 1.05rem; margin: 0 0 .2rem; }
+    .card code { color: var(--muted); font-size: .85rem; }
+    .status { text-align: center; color: var(--muted); grid-column: 1 / -1; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Gophers</h1>
+    <p id="count">Chargement…</p>
+    <input id="search" type="search" placeholder="Rechercher un gopher…" aria-label="Rechercher un gopher">
+  </header>
+  <main id="gophers"></main>
+
+  <!-- Runtime configuration (generated from the API_URL env var in Docker) -->
+  <script src="config.js"></script>
+  <script>
+    const API_URL = window.GOPHERS_API_URL
+      || "https://gophers-api-5qaj8.eu-west-par.serverless.ovh.net/gophers";
+    const grid = document.getElementById("gophers");
+    const count = document.getElementById("count");
+    const search = document.getElementById("search");
+    let gophers = [];
+
+    function render(list) {
+      grid.replaceChildren();
+      if (list.length === 0) {
+        const p = document.createElement("p");
+        p.className = "status";
+        p.textContent = "Aucun gopher trouvé.";
+        grid.append(p);
+      }
+      for (const g of list) {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const link = document.createElement("a");
+        link.href = g.url;
+        link.target = "_blank";
+        link.rel = "noopener";
+
+        const img = document.createElement("img");
+        img.src = g.url;
+        img.alt = g.displayname;
+        img.loading = "lazy";
+        link.append(img);
+
+        const body = document.createElement("div");
+        body.className = "body";
+        const title = document.createElement("h2");
+        title.textContent = g.displayname;
+        const name = document.createElement("code");
+        name.textContent = g.name;
+        body.append(title, name);
+
+        card.append(link, body);
+        grid.append(card);
+      }
+      count.textContent = `${list.length} / ${gophers.length} gopher(s)`;
+    }
+
+    search.addEventListener("input", () => {
+      const q = search.value.trim().toLowerCase();
+      render(gophers.filter(g =>
+        g.displayname.toLowerCase().includes(q) || g.name.toLowerCase().includes(q)
+      ));
+    });
+
+    fetch(API_URL)
+      .then(r => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then(data => {
+        gophers = data.sort((a, b) => a.displayname.localeCompare(b.displayname));
+        render(gophers);
+      })
+      .catch(err => {
+        count.textContent = `Erreur lors du chargement des gophers : ${err.message}`;
+      });
+  </script>
+</body>
+</html>
