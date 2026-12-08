@@ -81,6 +81,23 @@
     .card h2 { font-size: 1.05rem; margin: 0 0 .2rem; }
     .card code { color: var(--muted); font-size: .85rem; }
     .status { text-align: center; color: var(--muted); grid-column: 1 / -1; }
+    footer {
+      margin-top: 2rem;
+      padding: 1.5rem 1rem;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+    footer nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: .5rem 1.5rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+    footer .copyright { margin: .75rem 0 0; }
   </style>
 </head>
 <body>
@@ -90,12 +107,20 @@
     <input id="search" type="search" placeholder="Rechercher un gopher…" aria-label="Rechercher un gopher">
   </header>
   <main id="gophers"></main>
+  <footer>
+    <nav aria-label="Liens du projet">
+      <a href="https://github.com/scraly/gophers" target="_blank" rel="noopener">Gophers</a>
+      <a href="https://github.com/scraly/gophers-api" target="_blank" rel="noopener">Gophers API</a>
+    </nav>
+    <p class="copyright">&copy; <span id="year">2026</span> Aurélie Vache | <a href="https://github.com/scraly" target="_blank" rel="noopener">scraly</a></p>
+  </footer>
 
   <!-- Runtime configuration (generated from the API_URL env var in Docker) -->
   <script src="config.js"></script>
   <script>
     const API_URL = window.GOPHERS_API_URL
       || "https://gophers-api-5qaj8.eu-west-par.serverless.ovh.net/gophers";
+    document.getElementById("year").textContent = new Date().getFullYear();
     const grid = document.getElementById("gophers");
     const count = document.getElementById("count");
     const search = document.getElementById("search");
