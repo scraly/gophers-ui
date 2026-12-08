@@ -26,11 +26,11 @@ Or serve it with any static web server (e.g. VS Code "Live Server" extension, `n
 The image is based on `nginx-unprivileged` (runs as non-root) and listens on the port given by the `PORT` env var (default `8080`).
 
 ```bash
-docker build -t gophers-ui .
-docker run --rm -p 8080:8080 gophers-ui
+docker build -t scraly/gophers-ui .
+docker run --rm -p 8080:8080 scraly/gophers-ui
 
 # with another API
-docker run --rm -p 8080:8080 -e API_URL=https://my-api.example.com/gophers gophers-ui
+docker run --rm -p 8080:8080 -e API_URL=https://my-api.example.com/gophers scraly/gophers-ui
 ```
 
 Then open http://localhost:8080 (health check: `/healthz`).
